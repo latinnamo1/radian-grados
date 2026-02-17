@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EL RADIÁN — NIVEL 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   VARIABLES & RESET
+══════════════════════════════════════════ */
+:root {
+  --neon-cyan:   #00ffe7;
+  --neon-pink:   #ff2d78;
+  --neon-yellow: #ffe600;
+  --neon-green:  #39ff14;
+  --neon-purple: #bf00ff;
+  --neon-orange: #ff6b00;
+  --bg:          #05030f;
+  --bg2:         #0a061e;
+  --panel:       rgba(10,6,30,0.85);
+  --grid-line:   rgba(0,255,231,0.07);
+  --text:        #e0e0ff;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Rajdhani', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── Custom cursor ── */
+.cursor {
+  position: fixed;
+  width: 18px; height: 18px;
+  border: 2px solid var(--neon-cyan);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width .12s, height .12s, border-color .2s;
+  mix-blend-mode: screen;
+}
+.cursor-dot {
+  position: fixed;
+  width: 5px; height: 5px;
+  background: var(--neon-cyan);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+}
+
+/* ── Grid background ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Scanlines ── */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.03) 2px,
+    rgba(0,0,0,0.03) 4px
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ── Particle canvas ── */
+#particles {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ══════════════════════════════════════════
+   HERO — BOOT SCREEN
+══════════════════════════════════════════ */
+.hero {
+  position: relative; z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem 1rem;
+  gap: 1.5rem;
+}
+
+.level-badge {
+  font-family: 'Press Start 2P', monospace;
+  font-size: .6rem;
+  color: var(--neon-yellow);
+  letter-spacing: .2em;
+  animation: blink 1.2s step-end infinite;
+  border: 1px solid var(--neon-yellow);
+  padding: .4rem 1rem;
+  text-shadow: 0 0 10px var(--neon-yellow);
+  box-shadow: 0 0 12px rgba(255,230,0,.3), inset 0 0 12px rgba(255,230,0,.05);
+}
+
+@keyframes blink {
+  0%,100%{opacity:1} 50%{opacity:0}
+}
+
+.hero-title {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: clamp(2.5rem, 9vw, 6rem);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  position: relative;
+}
+
+.hero-title .word-el { color: var(--neon-cyan); text-shadow: 0 0 20px var(--neon-cyan), 0 0 60px rgba(0,255,231,.4); }
+.hero-title .word-rad {
+  color: var(--neon-pink);
+  text-shadow: 0 0 20px var(--neon-pink), 0 0 60px rgba(255,45,120,.4);
+  display: inline-block;
+  animation: glitch 4s infinite;
+}
+.hero-title .word-ian { color: var(--neon-yellow); text-shadow: 0 0 20px var(--neon-yellow), 0 0 60px rgba(255,230,0,.4); }
+
+@keyframes glitch {
+  0%,90%,100%  { transform: translate(0); clip-path: none; }
+  91%  { transform: translate(-3px, 1px); clip-path: inset(10% 0 60% 0); }
+  92%  { transform: translate(3px, -1px); clip-path: inset(60% 0 10% 0); }
+  93%  { transform: translate(0); clip-path: none; }
+  94%  { transform: translate(2px, 2px); clip-path: inset(30% 0 40% 0); }
+  95%  { transform: translate(0); clip-path: none; }
+}
+
+.hero-sub {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(.5rem, 1.8vw, .75rem);
+  color: var(--neon-green);
+  text-shadow: 0 0 10px var(--neon-green);
+  line-height: 2;
+  max-width: 600px;
+}
+
+.scroll-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  margin-top: 1rem;
+  font-family: 'Press Start 2P', monospace;
+  font-size: .55rem;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 8px var(--neon-cyan);
+  animation: float 2s ease-in-out infinite;
+}
+
+.scroll-cta .arrow { font-size: 1.2rem; }
+
+@keyframes float {
+  0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)}
+}
+
+/* ══════════════════════════════════════════
+   SECTIONS
+══════════════════════════════════════════ */
+.section {
+  position: relative; z-index: 2;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 5rem 1.5rem;
+}
+
+.section-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: .6rem;
+  color: var(--neon-pink);
+  text-shadow: 0 0 8px var(--neon-pink);
+  letter-spacing: .15em;
+  margin-bottom: 1.2rem;
+}
+
+.section-title {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  color: var(--neon-cyan);
+  text-shadow: 0 0 15px rgba(0,255,231,.5);
+  margin-bottom: 2rem;
+  text-transform: uppercase;
+}
+
+/* ── Separator ── */
+.sep {
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--neon-pink), var(--neon-cyan), transparent);
+  margin: 0 0 3rem;
+  box-shadow: 0 0 8px rgba(0,255,231,.4);
+}
+
+/* ══════════════════════════════════════════
+   CONCEPT BOX
+══════════════════════════════════════════ */
+.concept-panel {
+  background: var(--panel);
+  border: 1px solid var(--neon-cyan);
+  border-radius: 4px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  position: relative;
+  box-shadow: 0 0 20px rgba(0,255,231,.1), inset 0 0 40px rgba(0,255,231,.03);
+}
+
+.concept-panel::before {
+  content: '';
+  position: absolute;
+  top: -1px; left: 10%; right: 10%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+  box-shadow: 0 0 10px var(--neon-cyan);
+}
+
+.concept-panel .corner {
+  position: absolute;
+  width: 14px; height: 14px;
+  border-color: var(--neon-pink);
+  border-style: solid;
+}
+.corner.tl { top:-1px; left:-1px; border-width: 2px 0 0 2px; }
+.corner.tr { top:-1px; right:-1px; border-width: 2px 2px 0 0; }
+.corner.bl { bottom:-1px; left:-1px; border-width: 0 0 2px 2px; }
+.corner.br { bottom:-1px; right:-1px; border-width: 0 2px 2px 0; }
+
+.concept-panel p {
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  line-height: 1.8;
+  color: #ccd6f6;
+}
+
+.concept-panel p .hi-cyan { color: var(--neon-cyan); font-weight: 700; text-shadow: 0 0 8px var(--neon-cyan); }
+.concept-panel p .hi-pink { color: var(--neon-pink); font-weight: 700; text-shadow: 0 0 8px var(--neon-pink); }
+.concept-panel p .hi-yellow { color: var(--neon-yellow); font-weight: 700; text-shadow: 0 0 8px var(--neon-yellow); }
+.concept-panel p .hi-green { color: var(--neon-green); font-weight: 700; text-shadow: 0 0 8px var(--neon-green); }
+
+/* ══════════════════════════════════════════
+   INTERACTIVE CANVAS DEMO
+══════════════════════════════════════════ */
+.demo-box {
+  background: var(--panel);
+  border: 1px solid var(--neon-purple);
+  border-radius: 4px;
+  padding: 2rem;
+  box-shadow: 0 0 30px rgba(191,0,255,.15), inset 0 0 40px rgba(191,0,255,.04);
+  position: relative;
+}
+
+.demo-box::before {
+  content: 'DEMO INTERACTIVA';
+  font-family: 'Press Start 2P', monospace;
+  font-size: .5rem;
+  color: var(--neon-purple);
+  text-shadow: 0 0 8px var(--neon-purple);
+  position: absolute;
+  top: .7rem; left: 1rem;
+}
+
+.canvas-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 1.5rem 0 1.25rem;
+}
+
+#mainCanvas {
+  border: 1px solid rgba(0,255,231,.2);
+  border-radius: 4px;
+  box-shadow: 0 0 20px rgba(0,255,231,.1);
+  max-width: 100%;
+}
+
+/* ── Slider ── */
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.slider-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: .75rem;
+  color: var(--neon-cyan);
+  white-space: nowrap;
+  min-width: 5rem;
+}
+
+input[type=range] {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 4px;
+  background: linear-gradient(90deg, var(--neon-cyan) var(--pct,50%), rgba(0,255,231,.15) var(--pct,50%));
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px; height: 22px;
+  border-radius: 3px;
+  background: var(--neon-cyan);
+  box-shadow: 0 0 12px var(--neon-cyan), 0 0 24px rgba(0,255,231,.5);
+  cursor: pointer;
+  transition: transform .1s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.25); }
+
+.slider-val {
+  font-family: 'Orbitron', sans-serif;
+  font-size: .9rem;
+  color: var(--neon-yellow);
+  text-shadow: 0 0 8px var(--neon-yellow);
+  min-width: 3.5rem;
+  text-align: right;
+}
+
+/* ── Info Pills ── */
+.info-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  justify-content: center;
+  margin-top: .5rem;
+}
+
+.pill {
+  font-family: 'Orbitron', sans-serif;
+  font-size: .7rem;
+  padding: .4rem 1rem;
+  border-radius: 2px;
+  border: 1px solid;
+  background: rgba(0,0,0,.4);
+  letter-spacing: .05em;
+}
+
+.pill.c { border-color: var(--neon-cyan); color: var(--neon-cyan); box-shadow: 0 0 8px rgba(0,255,231,.2); }
+.pill.p { border-color: var(--neon-pink); color: var(--neon-pink); box-shadow: 0 0 8px rgba(255,45,120,.2); }
+.pill.y { border-color: var(--neon-yellow); color: var(--neon-yellow); box-shadow: 0 0 8px rgba(255,230,0,.2); }
+.pill.g { border-color: var(--neon-green); color: var(--neon-green); box-shadow: 0 0 8px rgba(57,255,20,.2); }
+
+/* ══════════════════════════════════════════
+   STEPS / CARDS
+══════════════════════════════════════════ */
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.step-card {
+  background: rgba(10,6,30,.9);
+  border: 1px solid rgba(0,255,231,.2);
+  border-radius: 4px;
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .25s, box-shadow .25s;
+  cursor: default;
+}
+
+.step-card:hover {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 24px rgba(0,255,231,.2);
+}
+
+.step-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 3px; width: 100%;
+  background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan));
+  box-shadow: 0 0 8px rgba(0,255,231,.5);
+}
+
+.step-num {
+  font-family: 'Press Start 2P', monospace;
+  font-size: .55rem;
+  color: var(--neon-pink);
+  text-shadow: 0 0 8px var(--neon-pink);
+  margin-bottom: .75rem;
+  letter-spacing: .1em;
+}
+
+.step-card h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--neon-yellow);
+  text-shadow: 0 0 8px rgba(255,230,0,.4);
+  margin-bottom: .75rem;
+}
+
+.step-card p {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #a8b2d8;
+}
+
+.step-card .big-val {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 900;
+  display: block;
+  margin-top: .75rem;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 15px var(--neon-cyan);
+}
+
+/* ══════════════════════════════════════════
+   ANALOGY SECTION — THE PIZZA
+══════════════════════════════════════════ */
+.analogy-box {
+  background: linear-gradient(135deg, rgba(191,0,255,.08), rgba(0,255,231,.05));
+  border: 1px solid var(--neon-purple);
+  border-radius: 4px;
+  padding: 2.5rem;
+  margin: 2rem 0;
+  position: relative;
+  box-shadow: 0 0 40px rgba(191,0,255,.1);
+}
+
+.analogy-box .emoji-big {
+  font-size: 3.5rem;
+  display: block;
+  text-align: center;
+  margin-bottom: 1rem;
+  filter: drop-shadow(0 0 12px rgba(255,230,0,.6));
+  animation: spin-slow 8s linear infinite;
+}
+
+@keyframes spin-slow {
+  from{transform:rotate(0)} to{transform:rotate(360deg)}
+}
+
+.analogy-box h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: var(--neon-purple);
+  text-shadow: 0 0 12px rgba(191,0,255,.6);
+  text-align: center;
+  margin-bottom: 1.25rem;
+  text-transform: uppercase;
+}
+
+.analogy-box p {
+  font-size: 1.1rem;
+  line-height: 1.85;
+  color: #ccd6f6;
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* ══════════════════════════════════════════
+   BIG FACT BANNER
+══════════════════════════════════════════ */
+.fact-banner {
+  background: linear-gradient(90deg, rgba(255,45,120,.12), rgba(0,255,231,.08), rgba(255,45,120,.12));
+  border-top: 1px solid var(--neon-pink);
+  border-bottom: 1px solid var(--neon-cyan);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  position: relative; z-index: 2;
+  overflow: hidden;
+}
+
+.fact-banner::before {
+  content: '★ DATO ÉPICO ★';
+  font-family: 'Press Start 2P', monospace;
+  font-size: .55rem;
+  color: var(--neon-yellow);
+  text-shadow: 0 0 8px var(--neon-yellow);
+  display: block;
+  letter-spacing: .25em;
+  margin-bottom: 1.25rem;
+}
+
+.fact-banner .big-eq {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.4rem, 4vw, 2.5rem);
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.fact-banner .big-eq span.a { color: var(--neon-pink); text-shadow: 0 0 20px var(--neon-pink); }
+.fact-banner .big-eq span.b { color: var(--text); }
+.fact-banner .big-eq span.c { color: var(--neon-cyan); text-shadow: 0 0 20px var(--neon-cyan); }
+.fact-banner .big-eq span.d { color: var(--neon-yellow); text-shadow: 0 0 20px var(--neon-yellow); }
+
+/* ══════════════════════════════════════════
+   ACHIEVEMENT UNLOCKED
+══════════════════════════════════════════ */
+.achievement {
+  position: fixed;
+  top: 1.5rem; right: 1.5rem;
+  z-index: 999;
+  background: rgba(10,6,30,.95);
+  border: 2px solid var(--neon-yellow);
+  border-radius: 4px;
+  padding: .9rem 1.2rem;
+  box-shadow: 0 0 30px rgba(255,230,0,.4), inset 0 0 20px rgba(255,230,0,.05);
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  transform: translateX(120%);
+  transition: transform .5s cubic-bezier(.17,.67,.33,1.2);
+  max-width: 280px;
+}
+
+.achievement.show { transform: translateX(0); }
+
+.achievement .ach-icon {
+  font-size: 1.8rem;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 8px var(--neon-yellow));
+}
+
+.achievement .ach-text small {
+  font-family: 'Press Start 2P', monospace;
+  font-size: .4rem;
+  color: var(--neon-yellow);
+  text-shadow: 0 0 6px var(--neon-yellow);
+  display: block;
+  letter-spacing: .1em;
+  margin-bottom: .3rem;
+}
+
+.achievement .ach-text strong {
+  font-family: 'Orbitron', sans-serif;
+  font-size: .8rem;
+  color: #fff;
+  display: block;
+}
+
+/* ══════════════════════════════════════════
+   FINAL SCREEN
+══════════════════════════════════════════ */
+.final {
+  position: relative; z-index: 2;
+  text-align: center;
+  padding: 5rem 1.5rem 6rem;
+  background: linear-gradient(180deg, transparent, rgba(191,0,255,.07) 50%, transparent);
+}
+
+.final h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.5rem, 5vw, 3rem);
+  color: var(--neon-green);
+  text-shadow: 0 0 20px var(--neon-green), 0 0 60px rgba(57,255,20,.3);
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%,100%{text-shadow:0 0 20px var(--neon-green), 0 0 60px rgba(57,255,20,.3)}
+  50%{text-shadow:0 0 35px var(--neon-green), 0 0 100px rgba(57,255,20,.5)}
+}
+
+.final p {
+  font-family: 'Press Start 2P', monospace;
+  font-size: .6rem;
+  color: var(--neon-cyan);
+  line-height: 2.2;
+  max-width: 500px;
+  margin: 0 auto 2.5rem;
+}
+
+.final-score {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(57,255,20,.07);
+  border: 2px solid var(--neon-green);
+  border-radius: 4px;
+  padding: 1.5rem 3rem;
+  box-shadow: 0 0 30px rgba(57,255,20,.2);
+}
+
+.final-score .label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: .5rem;
+  color: var(--neon-yellow);
+  letter-spacing: .15em;
+  margin-bottom: .5rem;
+}
+
+.final-score .pts {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 3rem;
+  color: var(--neon-green);
+  text-shadow: 0 0 20px var(--neon-green);
+}
+
+/* ══════════════════════════════════════════
+   ANIMATIONS — REVEAL ON SCROLL
+══════════════════════════════════════════ */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+.reveal.visible { opacity: 1; transform: none; }
+
+/* ══════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════ */
+@media (max-width: 520px) {
+  .achievement { max-width: calc(100vw - 3rem); }
+  .steps-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Cursor ── -->
+<div class="cursor" id="cur"></div>
+<div class="cursor-dot" id="curDot"></div>
+
+<!-- ── Achievement popup ── -->
+<div class="achievement" id="ach">
+  <div class="ach-icon" id="achIcon">🏆</div>
+  <div class="ach-text">
+    <small>LOGRO DESBLOQUEADO</small>
+    <strong id="achName">¡Explorador!</strong>
+  </div>
+</div>
+
+<!-- ── Particle canvas ── -->
+<canvas id="particles"></canvas>
+
+<!-- ══════════════════════════════════════════
+     HERO
+══════════════════════════════════════════ -->
+<section class="hero">
+  <div class="level-badge">▶ NIVEL 1 — TRIGONOMETRÍA</div>
+
+  <h1 class="hero-title">
+    <span class="word-el">EL&nbsp;</span><span class="word-rad">RAD</span><span class="word-ian">IÁN</span>
+  </h1>
+
+  <p class="hero-sub">
+    La unidad secreta que usan<br>
+    los motores de videojuegos<br>
+    para rotar personajes y cámaras
+  </p>
+
+  <div class="scroll-cta">
+    <span>PRESIONA SCROLL PARA CONTINUAR</span>
+    <span class="arrow">▼</span>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     SECCIÓN 1 — ¿QUÉ ES?
+══════════════════════════════════════════ -->
+<section class="section reveal">
+  <p class="section-label">// MISIÓN 01</p>
+  <h2 class="section-title">¿Qué diablos es un radián?</h2>
+  <div class="sep"></div>
+
+  <div class="concept-panel">
+    <div class="corner tl"></div><div class="corner tr"></div>
+    <div class="corner bl"></div><div class="corner br"></div>
+    <p>
+      Un <span class="hi-cyan">radián</span> es una forma de medir ángulos.<br><br>
+      En vez de contar grados (como 90° o 180°), usas la
+      <span class="hi-pink">longitud del arco</span> del círculo.<br><br>
+      La regla es simple: si el arco que recorres mide
+      <span class="hi-yellow">exactamente lo mismo que el radio</span>
+      del círculo, entonces recorriste exactamente
+      <span class="hi-green">1 RADIÁN</span>.
+    </p>
+  </div>
+
+  <div class="steps-grid">
+    <div class="step-card">
+      <p class="step-num">// PASO 01</p>
+      <h3>El Radio (r)</h3>
+      <p>Es la distancia desde el centro del círculo hasta su borde. Es tu <strong style="color:var(--neon-pink)">unidad de medida</strong>.</p>
+    </div>
+    <div class="step-card">
+      <p class="step-num">// PASO 02</p>
+      <h3>El Arco</h3>
+      <p>Cuando giras, el borde del círculo traza un <strong style="color:var(--neon-cyan)">arco</strong>. Ese arco tiene longitud.</p>
+    </div>
+    <div class="step-card">
+      <p class="step-num">// PASO 03</p>
+      <h3>Arco = Radio</h3>
+      <p>Cuando el arco mide igual que el radio,<span class="big-val">= 1 rad</span></p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     SECCIÓN 2 — DEMO INTERACTIVA
+══════════════════════════════════════════ -->
+<section class="section reveal">
+  <p class="section-label">// MISIÓN 02 — INTERACTIVA</p>
+  <h2 class="section-title">Tú controlas el ángulo</h2>
+  <div class="sep"></div>
+
+  <div class="demo-box">
+    <div class="canvas-wrap">
+      <canvas id="mainCanvas" width="400" height="400"></canvas>
+    </div>
+
+    <div class="slider-row">
+      <span class="slider-label">ÁNGULO</span>
+      <input type="range" id="angleSlider" min="0" max="628" value="157" step="1">
+      <span class="slider-val" id="sliderVal">90°</span>
+    </div>
+
+    <div class="info-row">
+      <div class="pill c">GRADOS: <span id="pGrad">90.0°</span></div>
+      <div class="pill p">RADIANES: <span id="pRad">1.571</span></div>
+      <div class="pill y">ARCO: <span id="pArc">?</span></div>
+      <div class="pill g" id="pStatus">Gira el slider ▶</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     FACT BANNER
+══════════════════════════════════════════ -->
+<div class="fact-banner reveal">
+  <div class="big-eq">
+    <span class="a">360°</span>
+    <span class="b"> = </span>
+    <span class="c">2π radianes</span>
+    <span class="b"> ≈ </span>
+    <span class="d">6.28 rad</span>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     SECCIÓN 3 — ANALOGÍA
+══════════════════════════════════════════ -->
+<section class="section reveal">
+  <p class="section-label">// MISIÓN 03 — ANALOGÍA ÉPICA</p>
+  <h2 class="section-title">Piénsalo como en un videojuego</h2>
+  <div class="sep"></div>
+
+  <div class="analogy-box">
+    <span class="emoji-big">🎮</span>
+    <h3>La analogía del joystick</h3>
+    <p>
+      Cuando mueves el joystick en un círculo completo, la punta del joystick
+      recorre <strong style="color:var(--neon-cyan)">2π ≈ 6.28 radios</strong> de distancia
+      en el arco.<br><br>
+      Por eso los motores de juegos como <strong style="color:var(--neon-pink)">Unity</strong> y
+      <strong style="color:var(--neon-yellow)">Unreal Engine</strong> usan radianes
+      internamente — es matemáticamente más limpio para las físicas y las rotaciones 3D.
+    </p>
+  </div>
+
+  <div class="steps-grid">
+    <div class="step-card">
+      <p class="step-num">// DATO</p>
+      <h3>30° en radianes</h3>
+      <p>30 × (π/180)</p>
+      <span class="big-val" style="color:var(--neon-purple); text-shadow:0 0 15px var(--neon-purple)">π/6</span>
+    </div>
+    <div class="step-card">
+      <p class="step-num">// DATO</p>
+      <h3>90° en radianes</h3>
+      <p>90 × (π/180)</p>
+      <span class="big-val">π/2</span>
+    </div>
+    <div class="step-card">
+      <p class="step-num">// DATO</p>
+      <h3>180° en radianes</h3>
+      <p>180 × (π/180)</p>
+      <span class="big-val" style="color:var(--neon-pink); text-shadow:0 0 15px var(--neon-pink)">π</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     SECCIÓN 4 — FÓRMULA
+══════════════════════════════════════════ -->
+<section class="section reveal">
+  <p class="section-label">// MISIÓN 04 — DESBLOQUEAR FÓRMULA</p>
+  <h2 class="section-title">La fórmula secreta</h2>
+  <div class="sep"></div>
+
+  <div class="concept-panel" style="border-color:var(--neon-yellow); box-shadow:0 0 30px rgba(255,230,0,.15)">
+    <div class="corner tl" style="border-color:var(--neon-yellow)"></div>
+    <div class="corner tr" style="border-color:var(--neon-yellow)"></div>
+    <div class="corner bl" style="border-color:var(--neon-yellow)"></div>
+    <div class="corner br" style="border-color:var(--neon-yellow)"></div>
+    <p style="text-align:center; font-size:1.05rem; line-height:2.2;">
+      Para convertir <span class="hi-pink">grados → radianes</span>:<br>
+      <strong style="font-family:'Orbitron',sans-serif; font-size:1.4rem; color:var(--neon-cyan); text-shadow:0 0 12px var(--neon-cyan);">
+        rad = grados × (π ÷ 180)
+      </strong><br><br>
+      Para convertir <span class="hi-cyan">radianes → grados</span>:<br>
+      <strong style="font-family:'Orbitron',sans-serif; font-size:1.4rem; color:var(--neon-pink); text-shadow:0 0 12px var(--neon-pink);">
+        grados = rad × (180 ÷ π)
+      </strong><br><br>
+      <span class="hi-green">Tip de jugador pro:</span> memoriza que π rad = 180°,
+      todo lo demás es una proporción.
+    </p>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════
+     FINAL — LEVEL COMPLETE
+══════════════════════════════════════════ -->
+<div class="final reveal">
+  <h2>✦ NIVEL COMPLETADO ✦</h2>
+  <p>
+    AHORA SABES QUÉ ES<br>UN RADIÁN.<br><br>
+    LOS PROS DE LA MATEMÁTICA<br>
+    TE LLAMAN COLEGA.
+  </p>
+  <div class="final-score">
+    <span class="label">⭐ PUNTUACIÓN FINAL</span>
+    <span class="pts">1 RAD</span>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+/* ─── Custom cursor ─── */
+const cur = document.getElementById('cur');
+const curDot = document.getElementById('curDot');
+let mx = 0, my = 0, cx2 = 0, cy2 = 0;
+
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+(function animCursor() {
+  cx2 += (mx - cx2) * 0.18;
+  cy2 += (my - cy2) * 0.18;
+  cur.style.left = cx2 + 'px';
+  cur.style.top  = cy2 + 'px';
+  curDot.style.left = mx + 'px';
+  curDot.style.top  = my + 'px';
+  requestAnimationFrame(animCursor);
+})();
+
+/* ─── Particles ─── */
+const pc = document.getElementById('particles');
+const pctx = pc.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+  W = pc.width  = window.innerWidth;
+  H = pc.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const COLORS = ['#00ffe7','#ff2d78','#ffe600','#39ff14','#bf00ff'];
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.vx = (Math.random() - .5) * .4;
+    this.vy = (Math.random() - .5) * .4;
+    this.r  = Math.random() * 1.5 + .5;
+    this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    this.life = 1;
+    this.decay = Math.random() * .003 + .001;
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    this.life -= this.decay;
+    if (this.life <= 0 || this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+  }
+  draw() {
+    pctx.beginPath();
+    pctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    pctx.fillStyle = this.color;
+    pctx.globalAlpha = this.life * 0.5;
+    pctx.fill();
+  }
+}
+
+for (let i = 0; i < 120; i++) particles.push(new Particle());
+
+(function animParticles() {
+  pctx.clearRect(0, 0, W, H);
+  pctx.globalAlpha = 1;
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animParticles);
+})();
+
+/* ─── Main Canvas Demo ─── */
+const mainC = document.getElementById('mainCanvas');
+const mctx  = mainC.getContext('2d');
+let angleRad = Math.PI / 2;
+
+// Responsive canvas size
+function setCanvasSize() {
+  const max = Math.min(window.innerWidth - 60, 400);
+  mainC.style.width  = max + 'px';
+  mainC.style.style  = max + 'px';
+}
+setCanvasSize();
+window.addEventListener('resize', setCanvasSize);
+
+const CX = 200, CY = 200, CR = 140;
+
+function drawNeonCircle(rad) {
+  mctx.clearRect(0, 0, 400, 400);
+
+  // bg
+  mctx.fillStyle = '#05030f';
+  mctx.fillRect(0, 0, 400, 400);
+
+  // grid
+  mctx.strokeStyle = 'rgba(0,255,231,0.05)';
+  mctx.lineWidth = 1;
+  for (let x = 0; x < 400; x += 20) {
+    mctx.beginPath(); mctx.moveTo(x, 0); mctx.lineTo(x, 400); mctx.stroke();
+  }
+  for (let y = 0; y < 400; y += 20) {
+    mctx.beginPath(); mctx.moveTo(0, y); mctx.lineTo(400, y); mctx.stroke();
+  }
+
+  // circle glow layers
+  [30, 18, 8].forEach((blur, i) => {
+    mctx.beginPath();
+    mctx.arc(CX, CY, CR, 0, Math.PI * 2);
+    mctx.strokeStyle = `rgba(0,255,231,${[.04,.07,.15][i]})`;
+    mctx.lineWidth = [8, 4, 1.5][i];
+    mctx.stroke();
+  });
+
+  // axes
+  mctx.strokeStyle = 'rgba(0,255,231,0.18)';
+  mctx.lineWidth = 1;
+  mctx.setLineDash([5, 5]);
+  mctx.beginPath(); mctx.moveTo(CX - CR - 15, CY); mctx.lineTo(CX + CR + 15, CY); mctx.stroke();
+  mctx.beginPath(); mctx.moveTo(CX, CY - CR - 15); mctx.lineTo(CX, CY + CR + 15); mctx.stroke();
+  mctx.setLineDash([]);
+
+  // arc sector fill
+  mctx.beginPath();
+  mctx.moveTo(CX, CY);
+  mctx.arc(CX, CY, CR, 0, -rad, true);
+  mctx.closePath();
+  mctx.fillStyle = 'rgba(255,45,120,0.1)';
+  mctx.fill();
+
+  // arc stroke — neon pink glow
+  [10, 5, 2].forEach((lw, i) => {
+    mctx.beginPath();
+    mctx.arc(CX, CY, CR, 0, -rad, true);
+    mctx.strokeStyle = `rgba(255,45,120,${[.12,.25,.9][i]})`;
+    mctx.lineWidth = lw;
+    mctx.stroke();
+  });
+
+  // 1 RAD reference arc — neon green
+  if (rad > 0.05) {
+    const oneRad = Math.min(1, rad);
+    [6, 2].forEach((lw, i) => {
+      mctx.beginPath();
+      mctx.arc(CX, CY, CR, 0, -oneRad, true);
+      mctx.strokeStyle = `rgba(57,255,20,${[.2,.8][i]})`;
+      mctx.lineWidth = lw;
+      mctx.setLineDash([6, 4]);
+      mctx.stroke();
+      mctx.setLineDash([]);
+    });
+    // label
+    const labA = -oneRad / 2;
+    const labR = CR + 22;
+    mctx.fillStyle = '#39ff14';
+    mctx.shadowColor = '#39ff14';
+    mctx.shadowBlur = 8;
+    mctx.font = 'bold 11px Orbitron, sans-serif';
+    mctx.textAlign = 'center';
+    mctx.fillText('1 RAD', CX + labR * Math.cos(labA), CY + labR * Math.sin(labA));
+    mctx.shadowBlur = 0;
+  }
+
+  // radius line — neon cyan glow
+  const ex = CX + CR * Math.cos(-rad);
+  const ey = CY + CR * Math.sin(-rad);
+
+  [8, 3, 1.5].forEach((lw, i) => {
+    mctx.beginPath();
+    mctx.moveTo(CX, CY);
+    mctx.lineTo(ex, ey);
+    mctx.strokeStyle = `rgba(0,255,231,${[.1,.3,.9][i]})`;
+    mctx.lineWidth = lw;
+    mctx.stroke();
+  });
+
+  // reference horizontal radius (dashed)
+  mctx.beginPath();
+  mctx.moveTo(CX, CY);
+  mctx.lineTo(CX + CR, CY);
+  mctx.strokeStyle = 'rgba(0,255,231,0.3)';
+  mctx.lineWidth = 1.5;
+  mctx.setLineDash([5, 4]);
+  mctx.stroke();
+  mctx.setLineDash([]);
+
+  // angle label θ
+  if (rad > 0.1) {
+    const lbR = Math.min(38, CR * 0.25);
+    const lbA = -rad / 2;
+    mctx.fillStyle = '#ffe600';
+    mctx.shadowColor = '#ffe600';
+    mctx.shadowBlur = 10;
+    mctx.font = 'bold 16px Orbitron, sans-serif';
+    mctx.textAlign = 'center';
+    mctx.fillText('θ', CX + lbR * Math.cos(lbA), CY + lbR * Math.sin(lbA) + 6);
+    mctx.shadowBlur = 0;
+  }
+
+  // endpoint dot glowing
+  [12, 6, 3.5].forEach((r, i) => {
+    mctx.beginPath();
+    mctx.arc(ex, ey, r, 0, Math.PI * 2);
+    mctx.fillStyle = `rgba(255,45,120,${[.1,.3,.95][i]})`;
+    mctx.fill();
+  });
+
+  // center dot
+  [6, 3].forEach((r, i) => {
+    mctx.beginPath();
+    mctx.arc(CX, CY, r, 0, Math.PI * 2);
+    mctx.fillStyle = i === 0 ? 'rgba(0,255,231,0.3)' : '#00ffe7';
+    mctx.fill();
+  });
+
+  // "r" label on horizontal radius
+  mctx.fillStyle = '#00ffe7';
+  mctx.shadowColor = '#00ffe7';
+  mctx.shadowBlur = 6;
+  mctx.font = 'bold 13px Orbitron, sans-serif';
+  mctx.textAlign = 'center';
+  mctx.fillText('r', CX + CR / 2, CY - 10);
+  mctx.shadowBlur = 0;
+
+  // top info
+  const deg = rad * 180 / Math.PI;
+  mctx.fillStyle = 'rgba(0,0,0,0.5)';
+  mctx.fillRect(10, 10, 220, 30);
+  mctx.fillStyle = '#00ffe7';
+  mctx.shadowColor = '#00ffe7';
+  mctx.shadowBlur = 6;
+  mctx.font = '11px Orbitron, sans-serif';
+  mctx.textAlign = 'left';
+  mctx.fillText(`θ = ${deg.toFixed(1)}°  |  ${rad.toFixed(4)} rad`, 16, 30);
+  mctx.shadowBlur = 0;
+}
+
+function updateDemo(rawVal) {
+  angleRad = rawVal / 100;
+  const deg = angleRad * 180 / Math.PI;
+
+  drawNeonCircle(angleRad);
+
+  document.getElementById('sliderVal').textContent = deg.toFixed(1) + '°';
+  document.getElementById('pGrad').textContent     = deg.toFixed(1) + '°';
+  document.getElementById('pRad').textContent      = angleRad.toFixed(3);
+  document.getElementById('pArc').textContent      = 'r × ' + angleRad.toFixed(3);
+
+  const status = document.getElementById('pStatus');
+  if (Math.abs(angleRad - 1) < 0.07) {
+    status.textContent = '⚡ ¡EXACTAMENTE 1 RAD!';
+    status.style.borderColor = '#39ff14';
+    status.style.color = '#39ff14';
+    triggerAchievement('🎯', '¡Arco = Radio! 1 rad exacto');
+  } else if (Math.abs(angleRad - Math.PI) < 0.08) {
+    status.textContent = '🔥 ¡π RAD = 180°!';
+    status.style.borderColor = '#ff2d78';
+    status.style.color = '#ff2d78';
+    triggerAchievement('🔥', '¡Media vuelta = π rad!');
+  } else if (Math.abs(angleRad - Math.PI * 2) < 0.06) {
+    status.textContent = '🌀 ¡VUELTA COMPLETA = 2π!';
+    status.style.borderColor = '#ffe600';
+    status.style.color = '#ffe600';
+    triggerAchievement('🌀', '¡Vuelta completa = 2π!');
+  } else {
+    status.textContent = 'Girando...';
+    status.style.borderColor = '#39ff14';
+    status.style.color = '#39ff14';
+  }
+
+  // Update slider gradient
+  const slider = document.getElementById('angleSlider');
+  const pct = (rawVal / 628) * 100;
+  slider.style.setProperty('--pct', pct + '%');
+}
+
+document.getElementById('angleSlider').addEventListener('input', e => {
+  updateDemo(+e.target.value);
+});
+
+updateDemo(157);
+
+/* ─── Achievement ─── */
+let achTimeout = null;
+const achEl    = document.getElementById('ach');
+const achIcon  = document.getElementById('achIcon');
+const achName  = document.getElementById('achName');
+let lastAch = '';
+
+function triggerAchievement(icon, name) {
+  if (name === lastAch) return;
+  lastAch = name;
+  achIcon.textContent = icon;
+  achName.textContent = name;
+  achEl.classList.add('show');
+  clearTimeout(achTimeout);
+  achTimeout = setTimeout(() => {
+    achEl.classList.remove('show');
+    setTimeout(() => { lastAch = ''; }, 800);
+  }, 2800);
+}
+
+/* ─── Scroll reveal ─── */
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      revealObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+/* ─── Achievement on scroll to sections ─── */
+const sectionObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const label = e.target.querySelector('.section-label');
+    if (!label) return;
+    const text = label.textContent;
+    if (text.includes('01')) triggerAchievement('🕹️', 'Misión 01 iniciada');
+    if (text.includes('02')) triggerAchievement('⚡', 'Demo interactiva activa');
+    if (text.includes('03')) triggerAchievement('🎮', 'Analogía épica desbloqueada');
+    if (text.includes('04')) triggerAchievement('🔓', '¡Fórmula secreta desbloqueada!');
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('.section').forEach(el => sectionObs.observe(el));
+
+/* ─── Initial draw ─── */
+drawNeonCircle(Math.PI / 2);
+</script>
+</body>
+</html>
